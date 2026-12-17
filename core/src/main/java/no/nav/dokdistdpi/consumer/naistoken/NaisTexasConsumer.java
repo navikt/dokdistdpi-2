@@ -41,7 +41,7 @@ public class NaisTexasConsumer {
 		formData.add("target", targetScope);
 
 		return requireNonNull(restClient.post()
-				.contentType(MediaType.APPLICATION_FORM_URLENCODED)
+				.contentType(APPLICATION_FORM_URLENCODED)
 				.body(formData)
 				.retrieve()
 				.body(NaisTexasToken.class)
@@ -56,7 +56,7 @@ public class NaisTexasConsumer {
 		formData.add("target", targetScopes);
 
 		return requireNonNull(restClient.post()
-				.accept(APPLICATION_FORM_URLENCODED)
+				.contentType(APPLICATION_FORM_URLENCODED)
 				.body(formData)
 				.retrieve()
 				.body(NaisTexasToken.class)).accessToken();
