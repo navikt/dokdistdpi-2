@@ -7,6 +7,8 @@ import jakarta.jms.JMSException;
 import jakarta.jms.Queue;
 import no.nav.dokdistdpi.config.prop.MqGatewayProperties;
 import no.nav.dokdistdpi.config.prop.ServiceuserProperties;
+import org.apache.camel.component.jms.JmsComponent;
+import org.apache.camel.component.jms.JmsHeaderFilterStrategy;
 import org.messaginghub.pooled.jms.JmsPoolConnectionFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +21,7 @@ import javax.net.ssl.SSLSocketFactory;
 import static com.ibm.mq.constants.CMQC.MQENC_NATIVE;
 import static com.ibm.msg.client.jakarta.jms.JmsConstants.JMS_IBM_CHARACTER_SET;
 import static com.ibm.msg.client.jakarta.jms.JmsConstants.JMS_IBM_ENCODING;
+import static com.ibm.msg.client.jakarta.jms.JmsConstants.JMS_IBM_MSGTOKEN;
 import static com.ibm.msg.client.jakarta.jms.JmsConstants.USERID;
 import static com.ibm.msg.client.jakarta.wmq.common.CommonConstants.WMQ_CM_CLIENT;
 
@@ -28,6 +31,15 @@ import static com.ibm.msg.client.jakarta.wmq.common.CommonConstants.WMQ_CM_CLIEN
 public class JmsConfig {
 	private static final int UTF_8_WITH_PUA = 1208;
 	private static final String ANY_TLS13_OR_HIGHER = "*TLS13ORHIGHER";
+
+	@Bean
+	JmsComponent jms(ConnectionFactory connectionFactory) {
+		JmsComponent component = JmsComponent.jmsComponent(connectionFactory);
+		JmsHeaderFilterStrategy filter = new JmsHeaderFilterStrategy();
+		filter.getOutFilter().add(JMS_IBM_MSGTOKEN);
+		component.setHeaderFilterStrategy(filter);
+		return component;
+	}
 
 	@Bean
 	public Queue qdist014(@Value("${dokdistdpi_qdist014_kvittering_fra_dpi.queuename}") String qdist014QueueName) throws JMSException {
